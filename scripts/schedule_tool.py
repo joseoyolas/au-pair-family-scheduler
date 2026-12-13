@@ -179,6 +179,10 @@ def validate(manifest: object) -> dict:
         "daily_hours": {str(d): round(m / 60, 3) for d, m in sorted(day_minutes.items())},
         "weekly_hours": {str(d): round(m / 60, 3) for d, m in sorted(week_minutes.items())},
         "total_hours": round(sum((e["end_utc"] - e["start_utc"]).total_seconds() / 3600 for e in events), 3),
+        # Signed minutes: negative headroom makes violations visible. Do not
+        # infer availability from unused hours or certify rest/coverage.
+        "daily_headroom_minutes": {str(d): round(daily_max * 60 - m, 6) for d, m in sorted(day_minutes.items())} if daily_max is not None else {},
+        "weekly_headroom_minutes": {str(d): round(weekly_max * 60 - m, 6) for d, m in sorted(week_minutes.items())} if weekly_max is not None else {},
     }
 
 
@@ -245,9 +249,13 @@ def main(argv=None) -> int:
             print("ERROR:", msg, file=sys.stderr)
         print(f"Shifts: {len(report['events'])} | total: {report['total_hours']} hours")
         for day, hours in report["daily_hours"].items():
-            print(f"  {day}: {hours:g} h")
+            margin = report.get("daily_headroom_minutes", {}).get(day)
+            suffix = f" | headroom: {margin:g} min" if margin is not None else ""
+            print(f"  {day}: {hours:g} h{suffix}")
         for monday, hours in report["weekly_hours"].items():
-            print(f"  Week of {monday}: {hours:g} h")
+            margin = report.get("weekly_headroom_minutes", {}).get(monday)
+            suffix = f" | headroom: {margin:g} min" if margin is not None else ""
+            print(f"  Week of {monday}: {hours:g} h{suffix}")
         if not report["ok"]:
             return 2
         if args.command == "ics":
