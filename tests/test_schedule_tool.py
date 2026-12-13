@@ -26,6 +26,54 @@ class ScheduleToolTests(unittest.TestCase):
         self.assertEqual(report["weekly_hours"]["2026-11-16"], 44)
         self.assertEqual(report["total_hours"], 44)
 
+    def near_limit_week(self):
+        # Synthetic dates and clock times; no household schedule.
+        rows = [(5, "08:00", "18:00"), (6, "08:00", "16:00"),
+                (7, "09:00", "17:00"), (8, "08:00", "12:00"),
+                (8, "12:45", "13:15"), (9, "09:00", "17:00"),
+                (10, "09:00", "15:15")]
+        return {"schema_version": "1.0", "timezone": "America/New_York",
+                "limits": {"daily_hours": 10, "weekly_hours": 45},
+                "shifts": [{"date": f"2027-04-{d:02d}", "start": s, "end": e}
+                           for d, s, e in rows],
+                "no_shift_dates": ["2027-04-11"]}
+
+    def test_near_limit_week_headroom(self):
+        m = self.near_limit_week()
+        r = tool.validate(m)
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertEqual(r["total_hours"], 44.75)
+        self.assertEqual(r["weekly_headroom_minutes"]["2027-04-05"], 15)
+        self.assertEqual(r["daily_headroom_minutes"]["2027-04-05"], 0)
+        self.assertEqual(r["daily_hours"]["2027-04-08"], 4.5)
+        self.assertEqual(len(r["events"]), 7)
+
+    def test_weekly_slack_cannot_extend_capped_day(self):
+        m = self.near_limit_week()
+        m["shifts"][0]["end"] = "18:15"
+        r = tool.validate(m)
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["weekly_headroom_minutes"]["2027-04-05"], 0)
+        self.assertEqual(r["daily_headroom_minutes"]["2027-04-05"], -15)
+        self.assertTrue(any("Daily ceiling" in x for x in r["errors"]))
+
+    def test_filling_split_break_exceeds_weekly_cap(self):
+        m = self.near_limit_week()
+        m["shifts"][3]["end"] = "13:15"
+        del m["shifts"][4]
+        r = tool.validate(m)
+        self.assertFalse(r["ok"])
+        self.assertEqual(r["weekly_headroom_minutes"]["2027-04-05"], -30)
+        self.assertTrue(any("Weekly ceiling" in x for x in r["errors"]))
+
+    def test_transfer_short_callback_increases_headroom(self):
+        m = self.near_limit_week()
+        del m["shifts"][4]
+        r = tool.validate(m)
+        self.assertTrue(r["ok"], r["errors"])
+        self.assertEqual(r["total_hours"], 44.25)
+        self.assertEqual(r["weekly_headroom_minutes"]["2027-04-05"], 45)
+
     def test_overlapping_shifts_rejected(self):
         m = copy.deepcopy(self.manifest)
         m["shifts"].append({"date": "2026-11-16", "start": "11:00", "end": "14:00"})
