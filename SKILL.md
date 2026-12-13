@@ -4,8 +4,8 @@ description: Help families plan, compare, import, and publish au pair or in-home
 license: MIT
 compatibility: Works in skill-aware agents; connected calendar reads/writes require a calendar integration with the appropriate permissions. Drafting and optional ICS export work without a calendar integration. Python 3.9+ standard library supports optional validation/ICS tooling.
 metadata:
-  version: "1.0.0"
-  updated: "2026-11-13"
+  version: "1.1.0"
+  updated: "2026-12-13"
 ---
 
 # Au Pair Family Scheduler
@@ -14,7 +14,7 @@ metadata:
 
 A family-aware scheduler for an au pair or other in-home childcare caregiver. Use the least intrusive workflow that achieves the user's request:
 
-- **Plan:** Propose one or more childcare coverage schedules, explain trade-offs and uncovered windows. Do not create calendar events.
+- **Plan:** Propose one or more childcare coverage schedules, explain trade-offs, unused hour capacity, rest, and uncovered windows. Use finalized prior weeks as evidence, not as standing commitments. Do not create calendar events.
 - **Import / review:** Parse an existing schedule from text, a photo, screenshot, or grid, then validate and preview it. If the user explicitly requested calendar import, continue to the publish workflow after resolving necessary ambiguities.
 - **Publish / reconcile:** Compare a specifically selected, approved schedule with a specifically selected, writable calendar, create only missing shifts, and verify the results.
 
@@ -55,7 +55,7 @@ Each interval must have a real calendar date, exact local start/end, timezone, a
 
 When importing a photographed weekly grid, first reconstruct independent date columns and approximate time-grid positions, then transcribe exact written times and their **start/end roles**. Trace arrows spanning adjacent columns to *all* covered days, including intermediate days; never reinterpret one multiday arrow as one continuous shift. Pair starts/ends independently per day and recheck illegible or inconsistent cells. Validate weekdays against full dates. Do not guess an unclear year or a boundary that materially changes an event. See `references/import-and-calendar.md`.
 
-When planning, distinguish **hard constraints** (caregiver unavailable, legal/contractual ceilings, confirmed other commitments, required school handoffs) from **soft preferences** (fewer split shifts, longer blocks, preference for mornings). Prioritize hard constraints and essential coverage; identify uncovered intervals when infeasible instead of assigning impossible or unauthorized hours. Explain any assumptions. Hours are a ceiling, **not a target**: never back-solve an ambiguous shift to fill a 45-hour week.
+When planning, use the evidence-to-options procedure in `references/onboarding-and-planning.md`: separate confirmed demand from calendar-derived hypotheses and observed past shifts, model alternate caregiver coverage, and compare independently validated candidate manifests. When planning, distinguish **hard constraints** (caregiver unavailable, legal/contractual ceilings, confirmed other commitments, required school handoffs) from **soft preferences** (fewer split shifts, longer blocks, preference for mornings). Prioritize hard constraints and essential coverage; identify uncovered intervals when infeasible instead of assigning impossible or unauthorized hours. Explain any assumptions. Hours are a ceiling, **not a target**: never back-solve an ambiguous shift to fill a 45-hour week.
 
 Use `references/manifest-format.md` for the interoperable JSON shape and examples. Optional local checks:
 
@@ -70,7 +70,7 @@ Calculate each interval's duration, subtract nonworking breaks, sum daily and we
 
 Warn explicitly about a violation, insufficient rest, or uncovered essential care; do not silently adjust transcribed hours or exceed a ceiling to satisfy demand. For an imported schedule, report the source accurately, flag issues, and request clarification before treating an apparently noncompliant schedule as approved to publish.
 
-Show a reviewable schedule with date, time windows, total hours, notes, and coverage gaps. For a requested comparison, offer up to 2–3 viable variants and the trade-offs. Seek the caregiver's agreement through the family's ordinary process; a family planner does not establish mutual consent.
+Show a reviewable schedule with date, time windows, total hours, daily and weekly remaining capacity, actual duty-free breaks, notes, coverage gaps, and rest status. Flag tight margins and short split shifts; do not fill a break or extend a capped day just because another day has slack. For a requested comparison, offer up to 2–3 materially different viable variants and the trade-offs; explicitly label any conditional or infeasible option. Never call an option compliant based on hour totals alone. Seek the caregiver's agreement through the family's ordinary process; a family planner does not establish mutual consent.
 
 ## 5. Publishing is a distinct, permissioned transaction
 
@@ -94,7 +94,7 @@ See `references/import-and-calendar.md` for matching and safety details.
 
 ## 6. End with a useful, honest summary
 
-- **Draft:** dates, daily/weekly totals, gaps, caveats, and a clear question about whether the family wishes to revise or publish.
+- **Draft:** dates, side-by-side distinct options, daily/weekly totals and remaining capacity, confirmed/uncertain coverage gaps, split-shift and rest implications, assumptions, and a clear question about the preferred option. Do not write until the user selects a finalized plan and authorizes publishing.
 - **Imported preview:** exact schedule, no-shift days, source notes, confidence issues, hours, and next action.
 - **Published:** target calendar name; dates; created/updated/exact duplicates/conflicts/unresolved counts; whether final reconciliation passed. Show errors or skipped rows explicitly. Do not call an unverified or partially completed import successful.
 
