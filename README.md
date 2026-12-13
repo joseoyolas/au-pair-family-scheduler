@@ -7,7 +7,7 @@ It does **not** connect to calendar accounts by itself. It instructs a compatibl
 ## What it does
 
 - **First-use setup:** short, adaptive questions about timezone, caregiver/program rules, coverage windows, preferences, and discovered writable calendars. Does not force a full interview every time.
-- **Plan:** suggest one or more viable coverage options, note gaps, check hour limits and rest-day constraints, and keep draft options off the actual calendar.
+- **Plan:** suggest one or more viable coverage options, note gaps, compare remaining daily/weekly capacity, rest-day constraints and alternative coverage, and keep draft options off the actual calendar.
 - **Import:** read typed shifts or photographed handwritten weekly grids, including multi-column arrows, split shifts, and handoff notes. Never invent an ambiguous time.
 - **Publish:** after clear authorization, use existing calendar integration to check for duplicates/conflicts, create missing intervals, and re-read the calendar to verify.
 - **Fallback:** with Python 3.9+, validate a schedule manifest and export an ICS file for manual calendar import.
@@ -73,4 +73,4 @@ This repository includes **synthetic examples only**. Do not commit real househo
 
 ## Status
 
-v1.0.0. Offline manifest validation and ICS export have automated tests. Live calendar write workflows are **host-dependent and not yet end-to-end integration tested** across providers. Contributions with privacy-safe synthetic fixtures and provider-specific compatibility notes are welcome.
+v1.1.0. Offline manifest validation and ICS export have automated tests. Live calendar write workflows are **host-dependent and not yet end-to-end integration tested** across providers. Contributions with privacy-safe synthetic fixtures and provider-specific compatibility notes are welcome.
